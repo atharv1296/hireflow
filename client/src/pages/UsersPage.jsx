@@ -162,11 +162,15 @@ export default function UsersPage() {
         await api.put(`/users/${editingUser._id}`, basePayload);
         toast.success('User updated');
       } else if (form.sendInvite) {
-        await api.post('/users', {
+        const { data } = await api.post('/users', {
           ...basePayload,
           sendInvite: true,
         });
-        toast.success('Employee invitation sent by email');
+        if (data?.emailWarning) {
+          toast.error(data.emailWarning);
+        } else {
+          toast.success('Employee invitation sent by email');
+        }
       } else {
         await api.post('/users', {
           ...basePayload,

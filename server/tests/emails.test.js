@@ -320,6 +320,26 @@ describe('Email Verification, Notifications, Reliability & RBAC', () => {
       .send({ email: 'nikhil@example.com' });
     expect(failResend.status).toBe(502);
 
+    // Resend employee invite returns 502 when provider fails; invite creation surfaces emailWarning
+    const failInviteCreate = await request(app)
+      .post('/api/users')
+      .set(auth(adminToken))
+      .send({
+        name: 'Outage User',
+        email: 'outage@test.com',
+        role: 'interviewer',
+        department: 'Engineering',
+        sendInvite: true,
+      });
+    expect(failInviteCreate.status).toBe(201);
+    expect(failInviteCreate.body.emailWarning).toContain('Simulated SMTP outage');
+
+    const failInviteResend = await request(app)
+      .post(`/api/users/${failInviteCreate.body.user._id}/resend-invite`)
+      .set(auth(adminToken));
+    expect(failInviteResend.status).toBe(502);
+    expect(failInviteResend.body.message).toContain('Could not send invitation email');
+
     // Recover provider and let Admin retry failed email
     shouldFail = false;
     const retryRes = await request(app)

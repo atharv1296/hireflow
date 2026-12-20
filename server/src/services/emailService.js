@@ -74,7 +74,15 @@ const dispatchViaSmtp = async ({ from, to, replyTo, subject, html, text }) => {
   const port = parseInt(process.env.SMTP_PORT, 10) || 587;
   const secure = String(process.env.SMTP_SECURE).toLowerCase() === 'true' || port === 465;
 
-  const transportConfig = { host, port, secure };
+  const transportConfig = {
+    host,
+    port,
+    secure,
+    // Fail cleanly within 8-12s if outbound SMTP ports (e.g. 587/465 on free PaaS hosts) are blocked.
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 12000,
+  };
   if (process.env.SMTP_USER) {
     const rawPass = String(process.env.SMTP_PASS || '');
     const pass = host.toLowerCase().includes('gmail.com') ? rawPass.replace(/\s+/g, '') : rawPass;
@@ -116,6 +124,7 @@ const dispatchViaResend = async ({ from, to, replyTo, subject, html, text }) => 
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
+    signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined,
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',

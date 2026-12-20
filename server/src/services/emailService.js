@@ -25,7 +25,9 @@ const resetTestTransport = () => {
 };
 
 const getClientBaseUrl = () => {
-  const firstOrigin = String(process.env.CLIENT_URL || 'http://localhost:5173')
+  const firstOrigin = String(
+    process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173'
+  )
     .split(',')[0]
     .trim();
   return (firstOrigin || 'http://localhost:5173').replace(/\/+$/, '');

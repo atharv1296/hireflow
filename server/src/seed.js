@@ -2,23 +2,16 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
-const User = require('./models/User');
+const ensureSeedAdmin = require('./utils/seedAdmin');
 
 (async () => {
   try {
     await connectDB();
-    const email = (process.env.SEED_ADMIN_EMAIL || 'admin@hireflow.com').toLowerCase();
-
-    if (await User.findOne({ email })) {
-      console.log(`Admin already exists: ${email}`);
-    } else {
-      await User.create({
-        name: process.env.SEED_ADMIN_NAME || 'Admin',
-        email,
-        password: process.env.SEED_ADMIN_PASSWORD || 'Admin@123',
-        role: 'admin',
-      });
-      console.log(`Admin created: ${email}`);
+    const res = await ensureSeedAdmin();
+    if (res?.created) {
+      console.log(`Admin created: ${res.email}`);
+    } else if (res?.email) {
+      console.log(`Admin already exists: ${res.email}`);
     }
   } catch (err) {
     console.error('Seed failed:', err.message);

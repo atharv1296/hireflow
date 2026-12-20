@@ -1,0 +1,43 @@
+const express = require('express');
+const cors = require('cors');
+const morgan = require('morgan');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
+
+const app = express();
+
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173,http://127.0.0.1:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(null, false);
+    },
+  })
+);
+app.use(express.json({ limit: '1mb' }));
+if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
+
+app.get('/api/health', (req, res) => res.json({ success: true, status: 'ok' }));
+
+app.use('/api/public', require('./routes/public.routes'));
+app.use('/api/auth', require('./routes/auth.routes'));
+app.use('/api/users', require('./routes/user.routes'));
+app.use('/api/jobs', require('./routes/job.routes'));
+app.use('/api/candidates', require('./routes/candidate.routes'));
+app.use('/api/interviews', require('./routes/interview.routes'));
+app.use('/api/feedback', require('./routes/feedback.routes'));
+app.use('/api/offers', require('./routes/offer.routes'));
+app.use('/api/dashboard', require('./routes/dashboard.routes'));
+app.use('/api/notifications', require('./routes/notification.routes'));
+app.use('/api/audit-logs', require('./routes/audit.routes'));
+app.use('/api/inquiries', require('./routes/inquiry.routes'));
+app.use('/api/emails', require('./routes/email.routes'));
+
+app.use(notFound);
+app.use(errorHandler);
+
+module.exports = app;

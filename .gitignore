@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Environment & credentials
+.env
+.env.*
+*.env
+*credentials*.env
+atlas-credentials.env
+!.env.example
+!*.env.example
+
+# Uploaded files (resumes and local uploads)
+uploads/
+server/uploads/
+
+# Build outputs & Vite cache
+dist/
+dist-ssr/
+build/
+.vite/
+.eslintcache
+*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Testing & coverage
+coverage/
+.nyc_output/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

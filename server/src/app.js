@@ -5,9 +5,11 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173,http://127.0.0.1:5173')
-  .split(',')
-  .map((o) => o.trim())
+const allowedOrigins = [
+  ...(process.env.CLIENT_URL || 'http://localhost:5173,http://127.0.0.1:5173').split(','),
+  ...(process.env.CORS_ORIGINS || '').split(','),
+]
+  .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 app.use(

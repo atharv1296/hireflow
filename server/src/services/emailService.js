@@ -24,7 +24,12 @@ const resetTestTransport = () => {
   testTransportOverride = null;
 };
 
-const getClientBaseUrl = () => (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
+const getClientBaseUrl = () => {
+  const firstOrigin = String(process.env.CLIENT_URL || 'http://localhost:5173')
+    .split(',')[0]
+    .trim();
+  return (firstOrigin || 'http://localhost:5173').replace(/\/+$/, '');
+};
 
 const getEmailConfigSummary = () => {
   const rawProvider = String(process.env.EMAIL_PROVIDER || '').trim().toLowerCase();

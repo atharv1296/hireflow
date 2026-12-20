@@ -4,7 +4,6 @@ const TOKEN_KEY = 'hireflow_token';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
-  timeout: 25000,
 });
 
 api.interceptors.request.use((config) => {

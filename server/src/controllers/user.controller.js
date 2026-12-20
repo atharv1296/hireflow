@@ -99,15 +99,11 @@ exports.createUser = asyncHandler(async (req, res) => {
     },
   });
 
-  let emailWarning;
   if (isInviteFlow && rawInviteToken) {
-    const mailResult = await triggerEmployeeInviteEmail({ user, rawInviteToken, invitedBy: req.user });
-    if (mailResult?.sent === false) {
-      emailWarning = `User account created, but invitation email failed: ${mailResult.error || 'Provider timeout or error'}`;
-    }
+    await triggerEmployeeInviteEmail({ user, rawInviteToken, invitedBy: req.user });
   }
 
-  res.status(201).json({ success: true, user, ...(emailWarning ? { emailWarning } : {}) });
+  res.status(201).json({ success: true, user });
 });
 
 // POST /api/users/:id/resend-invite  (admin / hr)
@@ -131,17 +127,7 @@ exports.resendUserInvite = asyncHandler(async (req, res) => {
   user.inviteExpiresAt = tok.expiresAt;
   await user.save();
 
-  const mailResult = await triggerEmployeeInviteEmail({
-    user,
-    rawInviteToken: tok.rawToken,
-    invitedBy: req.user,
-  });
-  if (mailResult?.sent === false) {
-    throw new ApiError(
-      502,
-      `Could not send invitation email: ${mailResult.error || 'Email provider failed or timed out'}`
-    );
-  }
+  await triggerEmployeeInviteEmail({ user, rawInviteToken: tok.rawToken, invitedBy: req.user });
 
   res.json({ success: true, message: `Invitation link resent to ${user.email}` });
 });

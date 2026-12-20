@@ -102,7 +102,7 @@ exports.createUser = asyncHandler(async (req, res) => {
   let emailWarning;
   if (isInviteFlow && rawInviteToken) {
     const mailResult = await triggerEmployeeInviteEmail({ user, rawInviteToken, invitedBy: req.user });
-    if (mailResult?.failed) {
+    if (mailResult?.sent === false) {
       emailWarning = `User account created, but invitation email failed: ${mailResult.error || 'Provider timeout or error'}`;
     }
   }
@@ -136,7 +136,7 @@ exports.resendUserInvite = asyncHandler(async (req, res) => {
     rawInviteToken: tok.rawToken,
     invitedBy: req.user,
   });
-  if (mailResult?.failed) {
+  if (mailResult?.sent === false) {
     throw new ApiError(
       502,
       `Could not send invitation email: ${mailResult.error || 'Email provider failed or timed out'}`

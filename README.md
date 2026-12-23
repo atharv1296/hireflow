@@ -87,7 +87,7 @@ For complete endpoint specifications, see [docs/API.md](docs/API.md).
 
 ### Prerequisites
 - Node.js 18+ and npm
-- MongoDB Atlas cluster URI (recommended) or local MongoDB Community Server running on `127.0.0.1:27017`
+- Local MongoDB Community Server running on `127.0.0.1:27017` (or a MongoDB Atlas URI)
 
 ### 1. Configure Backend Environment
 ```bash
@@ -97,7 +97,7 @@ cp .env.example .env
 Update `server/.env` with your MongoDB connection string and a strong `JWT_SECRET`:
 ```env
 PORT=5000
-MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/hireflow?retryWrites=true&w=majority
+MONGO_URI=mongodb://127.0.0.1:27017/hireflow
 JWT_SECRET=replace_with_a_long_random_secret
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
@@ -119,7 +119,7 @@ SEED_ADMIN_EMAIL=admin@hireflow.com
 SEED_ADMIN_PASSWORD=Admin@123
 ```
 
-> **MongoDB Note**: Configure your online MongoDB Atlas URI (`mongodb+srv://...`) in `server/.env` and whitelist your IP in Atlas Network Access (or use `mongodb://127.0.0.1:27017/hireflow` for local development) before running `npm run seed` or `npm run dev`.
+> **MongoDB Note**: Ensure local `mongod` is running on `127.0.0.1:27017` (or configure an Atlas URI in `server/.env`) before running `npm run seed` or `npm run dev`.
 
 ### 2. Install Dependencies
 ```bash

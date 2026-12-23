@@ -74,7 +74,14 @@ const dispatchViaSmtp = async ({ from, to, replyTo, subject, html, text }) => {
   const port = parseInt(process.env.SMTP_PORT, 10) || 587;
   const secure = String(process.env.SMTP_SECURE).toLowerCase() === 'true' || port === 465;
 
-  const transportConfig = { host, port, secure };
+  const transportConfig = {
+    host,
+    port,
+    secure,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
+  };
   if (process.env.SMTP_USER) {
     const rawPass = String(process.env.SMTP_PASS || '');
     const pass = host.toLowerCase().includes('gmail.com') ? rawPass.replace(/\s+/g, '') : rawPass;
